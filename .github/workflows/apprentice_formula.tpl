@@ -9,6 +9,16 @@ class Apprentice < Formula
     bin.install "apprentice"
   end
 
+  # Resident mode: no window at start; notifications + instant
+  # quick chat (`apprentice --quick-chat`). Mirrors the systemd user
+  # service the Niello image ships.
+  service do
+    run [opt_bin/"apprentice", "--background"]
+    keep_alive true
+    log_path var/"log/apprentice.log"
+    error_log_path var/"log/apprentice.log"
+  end
+
   test do
     assert_predicate bin/"apprentice", :executable?
   end
