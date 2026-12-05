@@ -42,6 +42,19 @@ fn session() -> NetworkSession {
             data_dir.to_str(),
             cache_dir.to_str(),
         );
+        // WebKitGTK quirk (verified empirically, Dec 5 2026): a
+        // NetworkSession built from data/cache dirs persists web
+        // storage (localStorage, IndexedDB) but NOT cookies — the
+        // session's cookie manager keeps cookies in memory unless a
+        // persistent store is set explicitly. Without this, the
+        // muse.ai login cookie died with the process and every
+        // launch demanded a fresh sign-in.
+        if let Some(cm) = session.cookie_manager() {
+            let cookie_db = data_dir.join("cookies.sqlite");
+            if let Some(p) = cookie_db.to_str() {
+                cm.set_persistent_storage(p, webkit6::CookiePersistentStorage::Sqlite);
+            }
+        }
         wire_downloads(&session);
         *slot = Some(session.clone());
         session
