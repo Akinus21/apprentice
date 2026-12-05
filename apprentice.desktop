@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Apprentice
+Comment=Muse — Victoria, in a native window
+Exec=apprentice
+Icon=apprentice
+Terminal=false
+Categories=Network;Chat;
+Keywords=ai;assistant;chat;muse;victoria;
+StartupWMClass=com.akinus21.Apprentice
+Actions=QuickChat;
+
+[Desktop Action QuickChat]
+Name=Quick Chat
+Exec=apprentice --quick-chat

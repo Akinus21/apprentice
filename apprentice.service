@@ -1,0 +1,12 @@
+[Unit]
+Description=Apprentice — native Muse desktop app
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/apprentice
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
