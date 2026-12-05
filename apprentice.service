@@ -4,7 +4,9 @@ After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/apprentice
+# --background: stay resident with no window (notifications + instant
+# quick chat). Adjust the path if apprentice is installed elsewhere.
+ExecStart=/usr/bin/apprentice --background
 Restart=on-failure
 RestartSec=2
 

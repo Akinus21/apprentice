@@ -238,6 +238,9 @@ fn install_keys(window: &adw::ApplicationWindow, webview: &WebView) {
 struct Windows {
     main: RefCell<Option<adw::ApplicationWindow>>,
     quick: RefCell<Option<adw::ApplicationWindow>>,
+    /// True once `apprentice --background` has held the application so it
+    /// stays resident (notifications, instant quick chat) with no window.
+    held: std::cell::Cell<bool>,
 }
 
 fn build_window(
@@ -342,6 +345,7 @@ fn main() -> glib::ExitCode {
     let windows = Rc::new(Windows {
         main: RefCell::new(None),
         quick: RefCell::new(None),
+        held: std::cell::Cell::new(false),
     });
 
     app.connect_startup(|_| install_theme_following());
@@ -351,10 +355,19 @@ fn main() -> glib::ExitCode {
 
     let w = windows.clone();
     app.connect_command_line(move |app, cmdline| {
-        let quick = cmdline
-            .arguments()
-            .iter()
-            .any(|arg| arg == "--quick-chat");
+        let args = cmdline.arguments();
+        if args.iter().any(|arg| arg == "--background") {
+            // Resident mode (the systemd user service uses this): hold
+            // the app open with no window, so notifications arrive and
+            // quick chat is instant. Later launches present windows on
+            // this same instance.
+            if !w.held.get() {
+                app.hold();
+                w.held.set(true);
+            }
+            return glib::ExitCode::SUCCESS;
+        }
+        let quick = args.iter().any(|arg| arg == "--quick-chat");
         present_window(app, &w, quick);
         glib::ExitCode::SUCCESS
     });
