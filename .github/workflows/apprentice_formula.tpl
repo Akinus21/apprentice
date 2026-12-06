@@ -7,6 +7,7 @@ class Apprentice < Formula
 
   def install
     bin.install "apprentice"
+    (share/"applications").install "apprentice.desktop"
   end
 
   # Resident mode: no window at start; notifications + instant
@@ -21,5 +22,6 @@ class Apprentice < Formula
 
   test do
     assert_predicate bin/"apprentice", :executable?
+    assert_predicate share/"applications/apprentice.desktop", :exist?
   end
 end
